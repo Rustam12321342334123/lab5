@@ -1,0 +1,25 @@
+name: PostgreSQL lab on Ubuntu
+on:
+  push:
+    branches: [lab/postgresql-05]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare Ubuntu
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql xvfb xterm imagemagick python3-docx
+          sudo systemctl start postgresql
+      - name: Run measurements and assemble report
+        run: xvfb-run -a bash run-lab.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: postgresql-linux-report
+          path: evidence/
